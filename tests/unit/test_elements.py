@@ -103,6 +103,20 @@ def test_create_pay_session(mock_request, client):
     assert session.elements_base_url == "https://checkout.tapsilat.dev"
 
 
+@pytest.mark.parametrize("fields, body", [
+    ({"card_id": "card-1"}, {"purpose": "pay", "order_reference_id": "order-ref-1", "card_id": "card-1"}),
+    ({}, {"purpose": "pay", "order_reference_id": "order-ref-1"}),
+])
+def test_create_pay_session_sends_card_id_only_when_set(mock_request, client, fields, body):
+    mock_request.return_value = make_response(200, '{"id":"es_test_1","client_secret":"es_test_1_secret_x"}')
+
+    client.create_elements_session(ElementsSessionCreateRequest(
+        purpose=ElementsPurpose.PAY, order_reference_id="order-ref-1", **fields
+    ))
+
+    assert sent(mock_request)[3]["json"] == body
+
+
 def test_create_tokenize_session(mock_request, client):
     mock_request.return_value = make_response(
         200,

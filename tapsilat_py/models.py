@@ -986,9 +986,11 @@ class ElementsSessionCreateRequest:
     """Creates an Elements session.
 
     ``purpose`` is ``ElementsPurpose.PAY`` or ``ElementsPurpose.TOKENIZE``. A pay session needs
-    ``order_reference_id``; ``save_card`` lets the buyer save the card. A tokenize session saves a
-    card for ``user_id``, a user of your organization, with ``mode`` set to an ``ElementsMode`` value.
-    Fields left as None are not sent.
+    ``order_reference_id``; ``save_card`` lets the buyer save the card. ``card_id`` pays with a saved
+    card of the order's customer instead: the card sheet shows that card and asks only for its CVC. It
+    cannot be combined with ``save_card=True``. A tokenize session saves a card for ``user_id``, a user
+    of your organization, with ``mode`` set to an ``ElementsMode`` value. Fields left as None are not
+    sent.
     """
 
     purpose: str
@@ -998,6 +1000,7 @@ class ElementsSessionCreateRequest:
     # 1 = 3D secure, 2 = half secure, 3 = non-secure
     mode: Optional[int] = None
     save_card: Optional[bool] = None
+    card_id: Optional[str] = None
 
     def to_dict(self) -> dict:
         return _asdict_factory(self)
@@ -1005,6 +1008,10 @@ class ElementsSessionCreateRequest:
 
 @dataclass
 class ElementsCardSummary:
+    """The card a session used. For a session created with a ``card_id``, ``id`` is that card and
+    ``exp_month`` and ``exp_year`` are 0.
+    """
+
     id: Optional[str] = None
     # An ElementsCardBrand value
     brand: Optional[str] = None
@@ -1019,7 +1026,11 @@ class ElementsCardSummary:
 
 @dataclass
 class ElementsLastError:
-    """Why the session's last attempt failed, for example ``card_declined``"""
+    """Why the session's last attempt failed, for example ``card_declined``.
+
+    ``card_unavailable`` means the saved card was deleted after the session was created: nothing was
+    charged and the session is ``failed``.
+    """
 
     code: Optional[str] = None
     message: Optional[str] = None

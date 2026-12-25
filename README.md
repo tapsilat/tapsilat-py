@@ -329,6 +329,8 @@ client.cancel_elements_session(session.id)
 
 A `pay` session needs `order_reference_id`. A `tokenize` session saves a card for `user_id`, with `mode` set to `ElementsMode.SECURE` (3D Secure), `ElementsMode.HALF_SECURE` or `ElementsMode.NON_SECURE`. `status` and `purpose` are strings, compared with the `ElementsStatus` and `ElementsPurpose` constants; timestamps are RFC 3339 strings.
 
+To pay with a saved card, set `card_id` on a `pay` session to a saved card of the order's customer. The card sheet then shows that card and asks only for its CVC. `card_id` cannot be combined with `save_card=True`. On success `card.id` is that card, and `card.exp_month` and `card.exp_year` are 0. If the card was deleted after the session was created, the session is `failed` with `last_error.code` `card_unavailable` and nothing was charged.
+
 The client secret is returned only by `create_elements_session`. `repr()` and `str()` of `ElementsSessionWithSecret` leave it out, while `to_dict()` keeps it so that you can send it to the app. Elements errors raise `APIException` with a stable `code` (for example `elements_not_enabled` or `session_not_found`) and `retryable`.
 
 ## System & Webhooks
